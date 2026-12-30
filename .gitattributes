@@ -1,0 +1,2 @@
+# Supplied portfolio artifact must retain its original bytes, including blank lines.
+site/index.html whitespace=-blank-at-eol

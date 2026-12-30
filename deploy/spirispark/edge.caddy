@@ -1,0 +1,5 @@
+# spirispark-portfolio begin
+spirispark.com, www.spirispark.com {
+	reverse_proxy spirispark-portfolio:8080
+}
+# spirispark-portfolio end
