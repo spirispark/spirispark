@@ -5,6 +5,11 @@ Pages copy in `docs/`. The supplied final portfolio HTML is copied byte-for-byte
 retaining its contact details. Both deploy entry points reject the original
 marked placeholder as a safeguard. There is no automatic deploy on push or merge.
 
+The supplied HTML's SHA-256 is
+`da9e8b4ba9bcf47a2753871634adfbd432285492baa7582eb2e8d779b933a323`.
+Preserve its original formatting too; `.gitattributes` permits its supplied
+trailing spaces instead of rewriting the artifact to satisfy whitespace lint.
+
 ## Owner deployment
 
 After the PR is merged, run these commands from your local ghbio checkout on
