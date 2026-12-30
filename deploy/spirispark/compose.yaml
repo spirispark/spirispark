@@ -1,0 +1,28 @@
+name: spirispark-portfolio
+services:
+  portfolio:
+    image: caddy:2-alpine@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9
+    restart: unless-stopped
+    mem_limit: 64m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    user: "65534:65534"
+    tmpfs:
+      - /config:uid=65534,gid=65534
+      - /data:uid=65534,gid=65534
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./www:/srv:ro
+    networks:
+      edge:
+        aliases: [spirispark-portfolio]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+networks:
+  edge:
+    external: true
+    name: phiora-edge
