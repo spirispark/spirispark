@@ -8,8 +8,8 @@ import unittest
 
 
 class DeployEntryTests(unittest.TestCase):
-    def test_missing_empty_or_placeholder_html_is_refused(self):
-        for content in (None, "", "<!-- SPIRISPARK_DEPLOY_PLACEHOLDER -->"):
+    def test_missing_or_empty_html_is_refused(self):
+        for content in (None, ""):
             with self.subTest(content=content), tempfile.TemporaryDirectory() as folder:
                 root = Path(folder)
                 scripts = root / "deploy" / "spirispark"

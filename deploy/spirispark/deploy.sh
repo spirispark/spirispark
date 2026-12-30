@@ -4,7 +4,7 @@ set -euo pipefail
 [[ $# -le 1 ]] || { echo 'Usage: deploy.sh [SSH-alias]' >&2; exit 2; }
 HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd -- "$HERE/../.." && pwd)
-if [[ ! -s "$ROOT/site/index.html" ]] || grep -q SPIRISPARK_DEPLOY_PLACEHOLDER "$ROOT/site/index.html"; then
+if [[ ! -s "$ROOT/site/index.html" ]]; then
   echo 'Final portfolio HTML is required; no connection made.' >&2
   exit 1
 fi

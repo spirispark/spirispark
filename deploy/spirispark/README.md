@@ -2,8 +2,8 @@
 
 The public portfolio lives in `site/index.html`, separate from the GitHub
 Pages copy in `docs/`. The supplied final portfolio HTML is copied byte-for-byte,
-retaining its contact details. Both deploy entry points reject the original
-marked placeholder as a safeguard. There is no automatic deploy on push or merge.
+retaining its contact details. Both deploy entry points refuse a missing or
+empty page. There is no automatic deploy on push or merge.
 
 The supplied HTML's SHA-256 is
 `da9e8b4ba9bcf47a2753871634adfbd432285492baa7582eb2e8d779b933a323`.
@@ -74,7 +74,7 @@ and Caddyfile backups are retained for recovery. No credentials are committed.
 Run `bash deploy/spirispark/check.sh`. The tests exercise preservation of other
 app blocks, malformed-marker refusal, idempotence, validation/reload order,
 backup restoration and inode preservation. Compose is checked by its actual
-consumer. CI performs these checks without contacting the VPS.
+consumer. These checks never contact the VPS.
 
 `verify.sh` is read-only and requires both HTTPS responses to match the local
 final HTML byte-for-byte. It checks certificates with curl's default trust

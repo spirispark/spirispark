@@ -6,10 +6,6 @@ SOURCE=$(cd -- "$HERE/../.." && pwd)
 APP=/opt/spirispark-portfolio
 [[ $EUID -eq 0 ]] || { echo 'Run the deployment as root.' >&2; exit 1; }
 [[ -s "$SOURCE/site/index.html" ]] || { echo 'Missing portfolio HTML.' >&2; exit 1; }
-if grep -q SPIRISPARK_DEPLOY_PLACEHOLDER "$SOURCE/site/index.html"; then
-  echo 'Refusing to deploy the placeholder.' >&2
-  exit 1
-fi
 for tool in docker python3 flock; do command -v "$tool" >/dev/null; done
 [[ -f /opt/phiora-edge/compose.yaml && -f /opt/phiora-edge/Caddyfile ]]
 docker network inspect phiora-edge >/dev/null
