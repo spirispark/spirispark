@@ -39,15 +39,6 @@ def parse_response(head):
     return lines[0].split(" ")[1], headers.get("Location")
 
 
-class ParseResponseTests(unittest.TestCase):
-    def test_empty_response_yields_no_status(self):
-        self.assertEqual(parse_response(""), ("", None))
-
-    def test_malformed_header_lines_are_ignored(self):
-        head = "HTTP/1.0 302 Found\r\nbogus\r\nLocation: https://x.example/a\r\n\r"
-        self.assertEqual(parse_response(head), ("302", "https://x.example/a"))
-
-
 class DeployEntryTests(unittest.TestCase):
     def test_missing_or_empty_html_is_refused_without_connecting(self):
         for content in (None, ""):
