@@ -4,6 +4,8 @@
 }
 
 :8080 {
+	redir /portfolio https://drive.google.com/file/d/1M7EZTZ8ENOe_ekTbQfy6Ur9Hr3G_jgAI 302
+	redir /portfolio/ https://drive.google.com/file/d/1M7EZTZ8ENOe_ekTbQfy6Ur9Hr3G_jgAI 302
 	root * /srv/current
 	encode zstd gzip
 	file_server

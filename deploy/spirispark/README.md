@@ -44,6 +44,8 @@ project under `/opt/spirispark-portfolio`, with no published host ports. Its
 static Caddy server listens on port 8080 on the existing edge network.
 The image digest matches the platform's documented Caddy image.
 
+`/portfolio` and `/portfolio/` answer 302 to the owner's Google Drive portfolio file (set in the app `Caddyfile`; `verify.sh` checks it).
+
 Content releases are retained under `www/releases/`; `www/current` switches
 atomically. Each deploy recreates only this app's container, then waits for
 its HTTP health check. The edge routes both hostnames over automatic HTTPS:

@@ -45,5 +45,16 @@ class DeployEntryTests(unittest.TestCase):
             self.assertIn("ssh", invoked)
 
 
+class CaddyfileRedirectTests(unittest.TestCase):
+    def test_portfolio_redirects_precede_root(self):
+        text = Path(__file__).with_name("Caddyfile").read_text()
+        target = "https://drive.google.com/file/d/1M7EZTZ8ENOe_ekTbQfy6Ur9Hr3G_jgAI"
+        first = f"\tredir /portfolio {target} 302\n"
+        second = f"\tredir /portfolio/ {target} 302\n"
+        self.assertIn(first, text)
+        self.assertIn(second, text)
+        self.assertLess(text.index(second), text.index("\troot *"))
+
+
 if __name__ == "__main__":
     unittest.main()
