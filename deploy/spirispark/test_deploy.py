@@ -30,6 +30,24 @@ def run_deploy(root, content):
     return result, invoked
 
 
+def parse_response(head):
+    """Return (status, Location) from a raw HTTP head; ("", None) if unusable."""
+    lines = head.splitlines()
+    if not lines or len(lines[0].split(" ")) < 2:
+        return "", None
+    headers = dict(line.split(": ", 1) for line in lines[1:] if ": " in line)
+    return lines[0].split(" ")[1], headers.get("Location")
+
+
+class ParseResponseTests(unittest.TestCase):
+    def test_empty_response_yields_no_status(self):
+        self.assertEqual(parse_response(""), ("", None))
+
+    def test_malformed_header_lines_are_ignored(self):
+        head = "HTTP/1.0 302 Found\r\nbogus\r\nLocation: https://x.example/a\r\n\r"
+        self.assertEqual(parse_response(head), ("302", "https://x.example/a"))
+
+
 class DeployEntryTests(unittest.TestCase):
     def test_missing_or_empty_html_is_refused_without_connecting(self):
         for content in (None, ""):
@@ -83,9 +101,7 @@ class CaddyfileRedirectTests(unittest.TestCase):
             if head or time.monotonic() > deadline:
                 break
             time.sleep(0.2)
-        lines = head.splitlines()
-        headers = dict(line.split(": ", 1) for line in lines[1:])
-        return lines[0].split(" ")[1], headers.get("Location")
+        return parse_response(head)
 
 
 if __name__ == "__main__":
