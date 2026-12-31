@@ -10,8 +10,10 @@ for host in spirispark.com www.spirispark.com; do
     "https://$host/" -o "$CHECK_DIR/$host.html"
   cmp "$ROOT/site/index.html" "$CHECK_DIR/$host.html"
   printf '%s: valid TLS and exact portfolio HTML\n' "$host"
-  location=$(curl --silent --show-error --proto '=https' --connect-timeout 10 --max-time 30 \
-    --output /dev/null --write-out '%{http_code} %{redirect_url}' "https://$host/portfolio")
-  [[ "$location" == "302 https://drive.google.com/file/d/1M7EZTZ8ENOe_ekTbQfy6Ur9Hr3G_jgAI" ]]
-  printf '%s: /portfolio redirects (302) to the Drive file\n' "$host"
+  for path in /portfolio /portfolio/; do
+    location=$(curl --silent --show-error --proto '=https' --connect-timeout 10 --max-time 30 \
+      --output /dev/null --write-out '%{http_code} %{redirect_url}' "https://$host$path")
+    [[ "$location" == "302 https://drive.google.com/file/d/1M7EZTZ8ENOe_ekTbQfy6Ur9Hr3G_jgAI" ]]
+    printf '%s: %s redirects (302) to the Drive file\n' "$host" "$path"
+  done
 done
