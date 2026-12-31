@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 
 
@@ -29,6 +30,15 @@ def run_deploy(root, content):
     return result, invoked
 
 
+def parse_response(head):
+    """Return (status, Location) from a raw HTTP head; ("", None) if unusable."""
+    lines = head.splitlines()
+    if not lines or len(lines[0].split(" ")) < 2:
+        return "", None
+    headers = dict(line.split(": ", 1) for line in lines[1:] if ": " in line)
+    return lines[0].split(" ")[1], headers.get("Location")
+
+
 class DeployEntryTests(unittest.TestCase):
     def test_missing_or_empty_html_is_refused_without_connecting(self):
         for content in (None, ""):
@@ -43,6 +53,46 @@ class DeployEntryTests(unittest.TestCase):
             result, invoked = run_deploy(Path(folder), "<!doctype html>")
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("ssh", invoked)
+
+
+DRIVE_FILE = "https://drive.google.com/file/d/1M7EZTZ8ENOe_ekTbQfy6Ur9Hr3G_jgAI"
+
+
+def docker(*args):
+    return subprocess.run(["docker", *args], capture_output=True, text=True,
+                          timeout=60, check=True).stdout.strip()
+
+
+@unittest.skipUnless(shutil.which("docker"), "docker is required to run Caddy")
+class CaddyfileRedirectTests(unittest.TestCase):
+    def test_portfolio_paths_redirect_to_drive_file(self):
+        here = Path(__file__).parent
+        image = docker("compose", "-f", str(here / "compose.yaml"), "config", "--images")
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "current").mkdir()
+            (Path(folder) / "current" / "index.html").write_text("<!doctype html>")
+            container = docker(
+                "run", "-d", "--rm",
+                "-v", f"{here / 'Caddyfile'}:/etc/caddy/Caddyfile:ro",
+                "-v", f"{folder}:/srv:ro", image)
+            self.addCleanup(subprocess.run, ["docker", "rm", "-f", container],
+                            capture_output=True)
+            self.assertEqual(self.request(container, "/")[0], "200")
+            for path in ("/portfolio", "/portfolio/"):
+                with self.subTest(path=path):
+                    self.assertEqual(self.request(container, path), ("302", DRIVE_FILE))
+
+    def request(self, container, path):
+        deadline = time.monotonic() + 15
+        while True:
+            head = subprocess.run(
+                ["docker", "exec", container, "sh", "-c",
+                 f"printf 'GET {path} HTTP/1.0\\r\\n\\r\\n' | nc 127.0.0.1 8080"],
+                capture_output=True, text=True, timeout=10).stdout.split("\n\n")[0]
+            if head or time.monotonic() > deadline:
+                break
+            time.sleep(0.2)
+        return parse_response(head)
 
 
 if __name__ == "__main__":

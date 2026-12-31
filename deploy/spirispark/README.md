@@ -44,6 +44,9 @@ project under `/opt/spirispark-portfolio`, with no published host ports. Its
 static Caddy server listens on port 8080 on the existing edge network.
 The image digest matches the platform's documented Caddy image.
 
+The app `Caddyfile` answers `/portfolio` and `/portfolio/` with a 302 to the
+owner's Google Drive portfolio file.
+
 Content releases are retained under `www/releases/`; `www/current` switches
 atomically. Each deploy recreates only this app's container, then waits for
 its HTTP health check. The edge routes both hostnames over automatic HTTPS:
@@ -74,9 +77,11 @@ and Caddyfile backups are retained for recovery. No credentials are committed.
 Run `bash deploy/spirispark/check.sh`. The tests exercise preservation of other
 app blocks, malformed-marker refusal, idempotence, validation/reload order,
 backup restoration and inode preservation. Compose is checked by its actual
-consumer. These checks never contact the VPS.
+consumer. When Docker is available, the pinned Caddy image serves the app
+`Caddyfile` to check both portfolio redirects. These checks never contact the VPS.
 
 `verify.sh` is read-only and requires both HTTPS responses to match the local
-final HTML byte-for-byte. It checks certificates with curl's default trust
+final HTML byte-for-byte and both portfolio paths to return the 302 redirect
+on each hostname. It checks certificates with curl's default trust
 store and never uses `--insecure`. Run it from the exact deployed revision
 after merge and the owner's DNS change; a local test cannot prove live TLS.
